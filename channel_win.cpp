@@ -12,24 +12,16 @@ bool   g_is_server = false;
 
 } // namespace
 
-// ---------------------------------------------------------------------------
-// now_ms
-// ---------------------------------------------------------------------------
-
 std::uint64_t now_ms() {
     return static_cast<std::uint64_t>(GetTickCount64());
 }
 
-// ---------------------------------------------------------------------------
-// open_reader — клиент, подключается к существующему pipe
-// ---------------------------------------------------------------------------
-
+// client
 bool open_reader(const std::string& name) {
     if (g_pipe != INVALID_HANDLE_VALUE) return true;
 
     std::string full_name = "\\\\.\\pipe\\" + name;
 
-    // Ждём появления pipe до 5 секунд (сервер может ещё не стартовать).
     if (!WaitNamedPipeA(full_name.c_str(), 5000)) {
         std::fprintf(stderr, "WaitNamedPipe failed: %lu\n", GetLastError());
         return false;
@@ -54,10 +46,7 @@ bool open_reader(const std::string& name) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
-// open_writer — сервер, создаёт pipe и ждёт подключения клиента
-// ---------------------------------------------------------------------------
-
+// server
 bool open_writer(const std::string& name) {
     if (g_pipe != INVALID_HANDLE_VALUE) return true;
 
@@ -90,10 +79,6 @@ bool open_writer(const std::string& name) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
-// read_line — читает байт за байтом до '\n'
-// ---------------------------------------------------------------------------
-
 bool read_line(std::string& out) {
     if (g_pipe == INVALID_HANDLE_VALUE) return false;
 
@@ -115,10 +100,6 @@ bool read_line(std::string& out) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// write_line
-// ---------------------------------------------------------------------------
-
 bool write_line(const std::string& line) {
     if (g_pipe == INVALID_HANDLE_VALUE) return false;
 
@@ -129,10 +110,6 @@ bool write_line(const std::string& line) {
                         &written, nullptr);
     return ok && written == data.size();
 }
-
-// ---------------------------------------------------------------------------
-// close
-// ---------------------------------------------------------------------------
 
 void close() {
     if (g_pipe != INVALID_HANDLE_VALUE) {
