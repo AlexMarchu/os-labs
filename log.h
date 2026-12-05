@@ -7,10 +7,6 @@
 #include <vector>
 #include <cstddef>
 
-// ---------------------------------------------------------------------------
-// Утилиты времени (публичные, используются в main.cpp)
-// ---------------------------------------------------------------------------
-
 // "YYYY-MM-DD HH:MM:SS.mmm"
 std::string now_str_ms();
 
@@ -19,10 +15,6 @@ std::string now_hour_str();
 
 // "YYYY-MM-DD"
 std::string now_date_str();
-
-// ---------------------------------------------------------------------------
-// Потокобезопасный буфер для среднего
-// ---------------------------------------------------------------------------
 
 class AverageBuffer {
 public:
@@ -35,10 +27,6 @@ private:
     mutable std::mutex  mtx_;
     std::vector<double> values_;
 };
-
-// ---------------------------------------------------------------------------
-// Базовый файл-лог: append + мьютекс
-// ---------------------------------------------------------------------------
 
 class LogFile {
 public:
@@ -62,11 +50,6 @@ private:
     mutable std::mutex mtx_;
 };
 
-// ---------------------------------------------------------------------------
-// Три конкретных лога
-// ---------------------------------------------------------------------------
-
-// Измерения: "YYYY-MM-DD HH:MM:SS.mmm, temp", хранит 24 часа.
 class MeasurementsLog {
 public:
     bool open(const std::string& path);
@@ -78,7 +61,6 @@ private:
     LogFile file_;
 };
 
-// Средние за час: "YYYY-MM-DD HH:00:00, avg", хранит 30 дней.
 class HourlyLog {
 public:
     bool open(const std::string& path);
@@ -90,7 +72,6 @@ private:
     LogFile file_;
 };
 
-// Средние за день: "YYYY-MM-DD, avg", хранит текущий год.
 class DailyLog {
 public:
     bool open(const std::string& path);

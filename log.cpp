@@ -3,10 +3,6 @@
 #include <ctime>
 #include <chrono>
 
-// ---------------------------------------------------------------------------
-// Публичные утилиты времени
-// ---------------------------------------------------------------------------
-
 std::string now_str_ms() {
     auto now = std::chrono::system_clock::now();
     std::time_t t = std::chrono::system_clock::to_time_t(now);
@@ -62,10 +58,6 @@ std::string now_date_str() {
     return std::string(buf);
 }
 
-// ---------------------------------------------------------------------------
-// Внутренние парсеры (только для log.cpp)
-// ---------------------------------------------------------------------------
-
 namespace {
 
 bool parse_measurement_time(const std::string& line, std::time_t& out_t) {
@@ -107,10 +99,6 @@ bool parse_date_time(const std::string& line, std::time_t& out_t) {
 
 } // namespace
 
-// ---------------------------------------------------------------------------
-// AverageBuffer
-// ---------------------------------------------------------------------------
-
 void AverageBuffer::add(double v) {
     std::lock_guard<std::mutex> lk(mtx_);
     values_.push_back(v);
@@ -133,10 +121,6 @@ std::size_t AverageBuffer::count() const {
     std::lock_guard<std::mutex> lk(mtx_);
     return values_.size();
 }
-
-// ---------------------------------------------------------------------------
-// LogFile
-// ---------------------------------------------------------------------------
 
 LogFile::~LogFile() { close(); }
 
@@ -190,10 +174,6 @@ void LogFile::close() {
     if (file_.is_open()) file_.close();
 }
 
-// ---------------------------------------------------------------------------
-// MeasurementsLog
-// ---------------------------------------------------------------------------
-
 bool MeasurementsLog::open(const std::string& path) {
     return file_.open(path);
 }
@@ -219,10 +199,6 @@ void MeasurementsLog::rotate() {
     file_.rewrite(kept);
 }
 
-// ---------------------------------------------------------------------------
-// HourlyLog
-// ---------------------------------------------------------------------------
-
 bool HourlyLog::open(const std::string& path) {
     return file_.open(path);
 }
@@ -246,10 +222,6 @@ void HourlyLog::rotate() {
     }
     file_.rewrite(kept);
 }
-
-// ---------------------------------------------------------------------------
-// DailyLog
-// ---------------------------------------------------------------------------
 
 bool DailyLog::open(const std::string& path) {
     return file_.open(path);
