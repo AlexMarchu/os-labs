@@ -16,11 +16,10 @@ add_executable(temp_logger
     ${PLATFORM_SRC}
 )
 
-if(WIN32)
-    add_executable(simulator simulator.cpp channel_win.cpp)
-else()
-    add_executable(simulator simulator.cpp channel_lin.cpp)
-endif()
+add_executable(simulator
+    simulator.cpp
+    ${PLATFORM_SRC}
+)
 
 if(NOT WIN32)
     find_package(Threads REQUIRED)
