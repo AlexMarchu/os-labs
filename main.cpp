@@ -8,7 +8,6 @@
 #include "log.h"
 
 int main(int argc, char** argv) {
-    // --- параметры ---
     std::uint32_t hour_duration_ms    = 3600u * 1000u;
     std::uint32_t day_duration_ms     = 24u * 3600u * 1000u;
     std::uint32_t rotate_meas_ms      = 10u * 60u * 1000u;
@@ -24,7 +23,6 @@ int main(int argc, char** argv) {
         else if (a == "--rotate-daily"    && i + 1 < argc) rotate_daily_ms    = std::atoi(argv[++i]);
     }
 
-    // --- канал ---
     std::cout << "temp_logger: waiting for pipe '" << channel::default_name() << "'...\n";
     if (!channel::open_reader(channel::default_name())) {
         std::cerr << "temp_logger: failed to open pipe\n";
@@ -37,7 +35,6 @@ int main(int argc, char** argv) {
     std::cout << "  rotate-hourly    = " << rotate_hourly_ms   << " ms\n";
     std::cout << "  rotate-daily     = " << rotate_daily_ms    << " ms\n";
 
-    // --- логи ---
     MeasurementsLog meas;
     if (!meas.open("measurements.log")) {
         std::cerr << "failed to open measurements.log\n";
@@ -46,13 +43,12 @@ int main(int argc, char** argv) {
     HourlyLog hourly;  hourly.open("hourly.log");
     DailyLog  daily;   daily.open("daily.log");
 
-    // --- общие буферы ---
     AverageBuffer hourly_buf;
     AverageBuffer daily_buf;
 
     std::atomic<bool> quit{false};
 
-    // --- поток-читатель ---
+    // reader
     std::thread reader([&]{
         std::string line;
         while (!quit.load() && channel::read_line(line)) {
@@ -67,9 +63,9 @@ int main(int argc, char** argv) {
         }
         quit.store(true);
         std::cout << "reader: pipe closed\n";
-    });
+    }); 
 
-    // --- поток-таймеров ---
+    // timer
     std::uint64_t start_ms = channel::now_ms();
     std::uint64_t next_hour    = start_ms + hour_duration_ms;
     std::uint64_t next_day     = start_ms + day_duration_ms;
@@ -81,7 +77,6 @@ int main(int argc, char** argv) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         std::uint64_t now = channel::now_ms();
 
-        // --- час ---
         if (now >= next_hour) {
             next_hour += hour_duration_ms;
             double avg = hourly_buf.average();
@@ -94,7 +89,6 @@ int main(int argc, char** argv) {
             hourly_buf.clear();
         }
 
-        // --- день ---
         if (now >= next_day) {
             next_day += day_duration_ms;
             if (daily_buf.count() > 0) {
@@ -104,7 +98,7 @@ int main(int argc, char** argv) {
             daily_buf.clear();
         }
 
-        // --- ротация ---
+        // rotation
         if (now >= next_rot_m) {
             next_rot_m += rotate_meas_ms;
             meas.rotate();
