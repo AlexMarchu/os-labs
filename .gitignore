@@ -1,0 +1,16 @@
+build/
+build-*/
+*.o
+*.obj
+*.exe
+*.log
+.vs/
+.idea/
+CMakeFiles/
+CMakeCache.txt
+data/
+*.blob
+*.bin
+big.blob
+huge.blob
+small.txt
